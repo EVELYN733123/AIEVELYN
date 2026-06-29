@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>AI婚恋 - 遇见你的那个TA</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Helvetica Neue',sans-serif;background:linear-gradient(135deg,#fce4ec,#f8bbd0 50%,#f48fb1);min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px}
+.phone{width:390px;max-width:100%;height:844px;max-height:95vh;background:#fff;border-radius:40px;box-shadow:0 20px 60px rgba(0,0,0,.15);overflow:hidden;display:flex;flex-direction:column}
+.status{display:flex;justify-content:space-between;padding:12px 24px 8px;font-size:12px;font-weight:600;color:#333}
+.pages{flex:1;overflow:hidden;position:relative}
+.page{position:absolute;top:0;left:0;width:100%;height:100%;overflow-y:auto;background:#fff;display:none}
+.page.show{display:block;z-index:2}
+.nav{display:flex;justify-content:space-around;align-items:center;padding:8px 0 20px;background:#fff;border-top:1px solid #f0f0f0;flex-shrink:0}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px 12px;border:none;background:none;font-size:10px;color:#999}
+.nav-item .icon{font-size:22px}
+.nav-item.active{color:#e91e63}
+.header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #f5f5f5;background:#fff;position:sticky;top:0;z-index:10}
+.header .title{font-size:17px;font-weight:600;color:#333}
+.btn{background:linear-gradient(135deg,#e91e63,#ff6b6b);color:#fff;border:none;padding:12px 32px;border-radius:25px;font-size:16px;font-weight:600;cursor:pointer;box-shadow:0 4px 15px rgba(233,30,99,.3)}
+.btn:active{transform:scale(.96)}
+.btn2{background:#f5f5f5;color:#666;border:none;padding:12px 32px;border-radius:25px;font-size:16px;font-weight:600;cursor:pointer}
+.toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%)scale(.8);background:rgba(0,0,0,.8);color:#fff;padding:16px 28px;border-radius:12px;font-size:14px;z-index:999;opacity:0;transition:all .3s;pointer-events:none;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,-50%)scale(1)}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<div class="phone">
+<div class="status"><span>9:41</span><span>🔋100%</span></div>
+
+<div class="pages" id="pages">
+
+<!-- 登录页 -->
+<div class="page show" id="p-login" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 32px;text-align:center;background:linear-gradient(180deg,#fce4ec,#fff 40%)">
+<div style="font-size:64px;margin-bottom:12px">💕</div>
+<h1 style="font-size:28px;font-weight:700;color:#e91e63;margin-bottom:4px">AI婚恋</h1>
+<p style="color:#999;font-size:14px;margin-bottom:40px">遇见你的那个TA</p>
+<div style="width:100%;display:flex;flex-direction:column;gap:16px">
+<input type="text" placeholder="手机号/邮箱" id="phone" value="138****8888" style="width:100%;padding:14px 16px;border:2px solid #f0f0f0;border-radius:12px;font-size:15px;outline:none;background:#fafafa">
+<input type="password" placeholder="密码" id="pwd" value="123456" style="width:100%;padding:14px 16px;border:2px solid #f0f0f0;border-radius:12px;font-size:15px;outline:none;background:#fafafa">
+<button class="btn" style="width:100%;margin-top:8px" onclick="login()">登 录</button>
+<div style="font-size:12px;color:#999">💡 密码统一为: 123456</div>
+</div>
+<div style="margin-top:24px;font-size:13px;color:#999">没有账号？<a href="#" style="color:#e91e63;text-decoration:none;font-weight:500" onclick="tip('注册功能开发中...')">立即注册</a></div>
+<div style="display:flex;gap:20px;margin-top:24px">
+<div style="width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;border:2px solid #f0f0f0;background:#07c160;color:#fff;border-color:#07c160" onclick="tip('微信登录')">💬</div>
+<div style="width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;border:2px solid #f0f0f0;color:#12b7f5" onclick="tip('QQ登录')">🐧</div>
+<div style="width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;border:2px solid #f0f0f0;color:#ff8200" onclick="tip('微博登录')">📱</div>
+</div>
+</div>
+
+<!-- 首页 -->
+<div class="page" id="p-home">
+<div class="header"><span class="title">💕 AI婚恋</span>
+<div style="display:flex;gap:16px"><span style="font-size:20px;cursor:pointer" onclick="tip('消息中心')">💬</span><span style="font-size:20px;cursor:pointer" onclick="go('profile')">👤</span></div></div>
+<div id="homeContent" style="padding:16px;text-align:center;font-size:16px;color:#999">加载中...</div>
+</div>
+
+<!-- 匹配 -->
+<div class="page" id="p-match">
+<div class="header"><span class="title">智能匹配</span><button class="btn2" style="padding:6px 16px;font-size:13px" onclick="tip('筛选条件')">筛选</button></div>
+<div id="matchContent" style="padding:16px;text-align:center;font-size:16px;color:#999">加载中...</div>
+</div>
+
+<!-- 聊天 -->
+<div class="page" id="p-chat">
+<div class="header"><button style="font-size:22px;cursor:pointer;padding:4px 8px;border:none;background:none;color:#333" onclick="go('home')">←</button><span class="title">王芳</span><span style="font-size:20px;cursor:pointer" onclick="tip('视频通话')">📞</span></div>
+<div id="chatContent" style="flex:1;padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:12px"></div>
+<div style="display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid #f0f0f0">
+<input type="text" placeholder="输入消息..." id="msgInput" style="flex:1;padding:10px 14px;border:2px solid #f0f0f0;border-radius:20px;font-size:14px;outline:none">
+<button style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#e91e63,#ff6b6b);color:#fff;border:none;font-size:18px;cursor:pointer" onclick="sendMsg()">➤</button>
+</div>
+</div>
+
+<!-- 活动 -->
+<div class="page" id="p-activity">
+<div class="header"><span class="title">线下活动</span><span></span></div>
+<div id="actContent" style="padding:16px;text-align:center;font-size:16px;color:#999">加载中...</div>
+</div>
+
+<!-- 个人中心 -->
+<div class="page" id="p-profile">
+<div style="text-align:center;padding:30px 20px 20px;background:linear-gradient(180deg,#fce4ec,#fff 60%)">
+<div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#e91e63,#ff6b6b);display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 12px;box-shadow:0 4px 15px rgba(233,30,99,.3)">😊</div>
+<h2 style="font-size:20px;font-weight:700">张明</h2>
+<div style="color:#999;font-size:13px;margin-top:4px">28岁·北京·工程师⭐已认证</div>
+</div>
+<div style="padding:8px 0">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid #f5f5f5;cursor:pointer" onclick="tip('我的匹配')"><span>💌 我的匹配</span><span style="color:#e91e63;font-weight:600">12</span>位 ▶</div>
+<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid #f5f5f5;cursor:pointer" onclick="go('chat')"><span>💬 我的消息</span><span style="color:#e91e63;font-weight:600">5</span>条未读 ▶</div>
+<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid #f5f5f5;cursor:pointer" onclick="tip('我喜欢的人')"><span>❤️ 我喜欢的人</span><span style="color:#e91e63;font-weight:600">8</span>位 ▶</div>
+<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid #f5f5f5;cursor:pointer" onclick="tip('喜欢我的人')"><span>👥 喜欢我的人</span><span style="color:#e91e63;font-weight:600">15</span>位 ▶</div>
+</div>
+<div style="margin:16px;padding:20px;background:linear-gradient(135deg,#ffd54f,#ffb300);border-radius:16px;color:#fff;text-align:center">
+<h3 style="font-size:18px;margin-bottom:4px">👑 开通VIP会员</h3>
+<p style="font-size:13px;opacity:.9;margin-bottom:12px">解锁无限喜欢、查看访客等特权</p>
+<button style="background:#fff;color:#ff8f00;border:none;padding:10px 28px;border-radius:20px;font-weight:700;font-size:14px;cursor:pointer" onclick="tip('VIP开通页面')">立即开通</button>
+</div>
+</div>
+
+</div>
+
+<div class="nav" id="nav">
+<button class="nav-item active" data-page="home" onclick="go('home')"><span class="icon">🏠</span>首页</button>
+<button class="nav-item" data-page="match" onclick="go('match')"><span class="icon">🔍</span>匹配</button>
+<button class="nav-item" data-page="chat" onclick="go('chat')"><span class="icon">💬</span>聊天</button>
+<button class="nav-item" data-page="activity" onclick="go('activity')"><span class="icon">📅</span>活动</button>
+<button class="nav-item" data-page="profile" onclick="go('profile')"><span class="icon">👤</span>我的</button>
+</div>
+</div>
+
+<script>
+// 数据
+var users = [
+    {id:1,name:'王芳',age:26,city:'北京',job:'教师',emoji:'👩‍🏫',score:95,tags:['跑步','阅读','摄影'],color:'#f8bbd0'},
+    {id:2,name:'张雪',age:29,city:'北京',job:'医生',emoji:'👩‍⚕️',score:88,tags:['瑜伽','旅行','美食'],color:'#c8e6c9'},
+    {id:3,name:'刘婷',age:31,city:'上海',job:'设计师',emoji:'👩‍🎨',score:82,tags:['画画','音乐','咖啡'],color:'#b3e5fc'},
+    {id:4,name:'陈静',age:27,city:'北京',job:'会计',emoji:'👩‍💼',score:79,tags:['健身','电影','烘焙'],color:'#ffe0b2'},
+    {id:5,name:'赵琳',age:30,city:'深圳',job:'律师',emoji:'👩‍⚖️',score:75,tags:['读书','游泳','钢琴'],color:'#d1c4e9'},
+    {id:6,name:'周雨',age:28,city:'广州',job:'HR',emoji:'👩‍💻',score:72,tags:['旅行','摄影','美食'],color:'#ffccbc'}
+];
+var acts = [
+    {title:'🌸 春日约会·户外烧烤相亲会',time:'2026-07-15 14:00',loc:'朝阳公园',total:'20男20女',remain:8,hot:true},
+    {title:'🎮 桌游交友·狼人杀之夜',time:'2026-07-20 18:30',loc:'三里屯咖啡厅',total:'12人',remain:3,hot:false},
+    {title:'📚 读书分享会·以书会友',time:'2026-07-25 15:00',loc:'海淀区书店',total:'15人',remain:0,hot:false},
+    {title:'🏃 奥森晨跑团·运动交友',time:'2026-08-02 07:00',loc:'奥林匹克公园',total:'30人',remain:12,hot:true}
+];
+var idx = 0;
+
+function tip(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},1500)}
+
+function login(){
+    var p = document.getElementById('pwd').value;
+    if(p!=='123456'){tip('密码错误，统一密码为 123456');return}
+    tip('登录成功！欢迎回来 💕');
+    setTimeout(function(){go('home')},500)
+}
+
+function go(page){
+    var pages=['login','home','match','chat','activity','profile'];
+    for(var i=0;i<pages.length;i++){
+        var el=document.getElementById('p-'+pages[i]);
+        if(el)el.classList.remove('show');
+    }
+    var t=document.getElementById('p-'+page);
+    if(t)t.classList.add('show');
+    var navs=document.querySelectorAll('.nav-item');
+    for(var i=0;i<navs.length;i++)navs[i].classList.remove('active');
+    var nb=document.querySelector('.nav-item[data-page="'+page+'"]');
+    if(nb)nb.classList.add('active');
+    if(page==='home')renderHome();
+    if(page==='match')renderMatch();
+    if(page==='activity')renderAct();
+    if(page==='chat')renderChat();
+}
+
+function renderHome(){
+    var c=document.getElementById('homeContent');
+    var u=users[idx%users.length];
+    var dots='';
+    for(var i=0;i<users.length;i++)dots+='<span style="display:inline-block;width:'+(i===idx%users.length?'24px':'8px')+';height:8px;border-radius:'+(i===idx%users.length?'4px':'50%')+';background:'+(i===idx%users.length?'#e91e63':'#e0e0e0')+';transition:all .3s;margin:0 3px"></span>';
+    c.innerHTML='<div style="margin:0;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.08)">'+
+        '<div style="height:340px;background:linear-gradient(135deg,'+u.color+','+u.color+'88);display:flex;align-items:center;justify-content:center;font-size:80px;position:relative">'+u.emoji+
+        '<span style="position:absolute;top:16px;right:16px;background:rgba(233,30,99,.9);color:#fff;padding:6px 14px;border-radius:20px;font-size:14px;font-weight:700">'+u.score+'% 匹配</span></div>'+
+        '<div style="padding:20px"><h2 style="font-size:22px;font-weight:700;color:#333">'+u.name+'</h2>'+
+        '<div style="color:#999;font-size:14px;margin:4px 0 12px">'+u.age+'岁·'+u.city+'·'+u.job+'</div>'+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">'+u.tags.map(function(t){return '<span style="background:#fce4ec;color:#e91e63;padding:4px 12px;border-radius:12px;font-size:12px">'+t+'</span>'}).join('')+'</div></div>'+
+        '<div style="display:flex;gap:20px;justify-content:center;padding:0 20px 20px">'+
+        '<button style="width:60px;height:60px;border-radius:50%;border:none;font-size:28px;cursor:pointer;background:#f5f5f5;color:#999" onclick="skip()">✕</button>'+
+        '<button style="width:60px;height:60px;border-radius:50%;border:none;font-size:28px;cursor:pointer;background:linear-gradient(135deg,#e91e63,#ff6b6b);color:#fff;box-shadow:0 4px 15px rgba(233,30,99,.3)" onclick="like()">❤️</button></div>'+
+        '<div style="text-align:center;padding:8px 0">'+dots+'</div></div>';
+}
+
+function skip(){idx++;renderHome()}
+
+function like(){
+    var u=users[idx%users.length];
+    tip('已喜欢 '+u.name+' ❤️');
+    idx++;
+    setTimeout(renderHome,300)
+}
+
+function renderMatch(){
+    var c=document.getElementById('matchContent');
+    var html='<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">';
+    for(var i=0;i<users.length;i++){
+        var u=users[i];
+        html+='<div style="border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 4px 15px rgba(0,0,0,.06);cursor:pointer" onclick="showDetail('+u.id+')">'+
+            '<div style="height:160px;background:linear-gradient(135deg,'+u.color+','+u.color+'88);display:flex;align-items:center;justify-content:center;font-size:48px;position:relative">'+u.emoji+
+            '<span style="position:absolute;bottom:8px;left:8px;background:rgba(233,30,99,.9);color:#fff;padding:2px 10px;border-radius:10px;font-size:12px;font-weight:700">'+u.score+'%</span></div>'+
+            '<div style="padding:10px 12px"><div style="font-weight:600;font-size:14px;color:#333">'+u.name+'</div>'+
+            '<div style="font-size:12px;color:#999;margin-top:2px">'+u.age+'岁·'+u.job+'</div></div></div>';
+    }
+    html+='</div>';
+    c.innerHTML=html;
+}
+
+function showDetail(id){
+    var u=users.find(function(x){return x.id===id});
+    if(!u)return;
+    var c=document.getElementById('matchContent');
+    c.innerHTML='<div style="height:300px;background:linear-gradient(135deg,'+u.color+','+u.color+'88);display:flex;align-items:center;justify-content:center;font-size:80px">'+u.emoji+'</div>'+
+        '<div style="padding:20px"><h2 style="font-size:24px;font-weight:700">'+u.name+'</h2>'+
+        '<div style="color:#999;font-size:14px;margin:4px 0 16px">'+u.age+'岁·'+u.city+'·'+u.job+'⭐已认证·本科</div>'+
+        '<div style="margin:16px 0">'+
+        '<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><span style="width:70px;font-size:13px;color:#666">总体匹配</span><div style="flex:1;height:8px;background:#f0f0f0;border-radius:4px;overflow:hidden"><div style="height:100%;border-radius:4px;background:linear-gradient(90deg,#e91e63,#ff6b6b);width:'+u.score+'%"></div></div><span style="font-size:13px;font-weight:600;color:#e91e63;width:36px;text-align:right">'+u.score+'%</span></div>'+
+        '<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><span style="width:70px;font-size:13px;color:#666">性格匹配</span><div style="flex:1;height:8px;background:#f0f0f0;border-radius:4px;overflow:hidden"><div style="height:100%;border-radius:4px;background:linear-gradient(90deg,#e91e63,#ff6b6b);width:'+Math.min(95,u.score-5)+'%"></div></div><span style="font-size:13px;font-weight:600;color:#e91e63;width:36px;text-align:right">'+Math.min(95,u.score-5)+'%</span></div>'+
+        '<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><span style="width:70px;font-size:13px;color:#666">兴趣爱好</span><div style="flex:1;height:8px;background:#f0f0f0;border-radius:4px;overflow:hidden"><div style="height:100%;border-radius:4px;background:linear-gradient(90deg,#e91e63,#ff6b6b);width:'+Math.min(98,u.score+3)+'%"></div></div><span style="font-size:13px;font-weight:600;color:#e91e63;width:36px;text-align:right">'+Math.min(98,u.score+3)+'%</span></div>'+
+        '<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><span style="width:70px;font-size:13px;color:#666">价值观</span><div style="flex:1;height:8px;background:#f0f0f0;border-radius:4px;overflow:hidden"><div style="height:100%;border-radius:4px;background:linear-gradient(90deg,#e91e63,#ff6b6b);width:'+Math.max(60,u.score-15)+'%"></div></div><span style="font-size:13px;font-weight:600;color:#e91e63;width:36px;text-align:right">'+Math.max(60,u.score-15)+'%</span></div>'+
+        '<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><span style="width:70px;font-size:13px;color:#666">生活方式</span><div style="flex:1;height:8px;background:#f0f0f0;border-radius:4px;overflow:hidden"><div style="height:100%;border-radius:4px;background:linear-gradient(90deg,#e91e63,#ff6b6b);width:'+Math.min(96,u.score+1)+'%"></div></div><span style="font-size:13px;font-weight:600;color:#e91e63;width:36px;text-align:right">'+Math.min(96,u.score+1)+'%</span></div></div>'+
+        '<div style="background:#fce4ec;border-radius:12px;padding:16px;margin:16px 0"><h4 style="font-size:14px;color:#e91e63;margin-bottom:8px">🌟 共同点</h4><div style="font-size:13px;color:#666;margin-bottom:4px">✨ 都喜欢运动和户外活动</div><div style="font-size:13px;color:#666;margin-bottom:4px">✨ 都热爱阅读和电影</div><div style="font-size:13px;color:#666;margin-bottom:4px">✨ 都希望在北京定居</div></div>'+
+        '<div style="background:#fff3e0;border-radius:12px;padding:16px;margin:16px 0"><h4 style="font-size:14px;color:#ff6f00;margin-bottom:8px">💬 破冰话题</h4><p style="font-size:14px;color:#666;font-style:italic">"最近上映的《流浪地球3》你看了吗？"</p></div></div>'+
+        '<div style="display:flex;gap:12px;padding:16px 20px"><button class="btn2" style="flex:1" onclick="renderMatch()">返回</button><button class="btn" style="flex:1" onclick="tip(\'已发送喜欢 ❤️\')">❤️ 喜欢</button></div>';
+}
+
+function renderChat(){
+    var c=document.getElementById('chatContent');
+    if(c.children.length>0)return;
+    c.innerHTML='<div style="max-width:75%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.5;background:#f5f5f5;color:#333;align-self:flex-start;border-bottom-left-radius:4px">你好！很高兴认识你 😊</div>'+
+        '<div style="max-width:75%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.5;background:linear-gradient(135deg,#e91e63,#ff6b6b);color:#fff;align-self:flex-end;border-bottom-right-radius:4px">你好！我也很高兴！你平时有什么爱好？</div>'+
+        '<div style="max-width:75%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.5;background:#f5f5f5;color:#333;align-self:flex-start;border-bottom-left-radius:4px">我喜欢跑步和看书，周末经常去奥森跑步 🏃</div>'+
+        '<div style="max-width:75%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.5;background:linear-gradient(135deg,#e91e63,#ff6b6b);color:#fff;align-self:flex-end;border-bottom-right-radius:4px">太巧了！我也喜欢跑步！下次一起！</div>';
+}
+
+function sendMsg(){
+    var input=document.getElementById('msgInput');
+    var msg=input.value.trim();
+    if(!msg)return;
+    var c=document.getElementById('chatContent');
+    c.innerHTML+='<div style="max-width:75%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.5;background:linear-gradient(135deg,#e91e63,#ff6b6b);color:#fff;align-self:flex-end;border-bottom-right-radius:4px">'+msg+'</div>';
+    input.value='';
+    c.scrollTop=c.scrollHeight;
+    setTimeout(function(){
+        c.innerHTML+='<div style="max-width:75%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.5;background:#f5f5f5;color:#333;align-self:flex-start;border-bottom-left-radius:4px">哈哈，好的呀！😄</div>';
+        c.scrollTop=c.scrollHeight;
+    },1000);
+}
+
+function renderAct(){
+    var c=document.getElementById('actContent');
+    var html='';
+    for(var i=0;i<acts.length;i++){
+        var a=acts[i];
+        html+='<div style="background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 4px 15px rgba(0,0,0,.06)">'+
+            '<div style="font-size:16px;font-weight:600;color:#333;margin-bottom:8px">'+a.title+'</div>'+
+            '<div style="font-size:13px;color:#999;margin-bottom:4px">📅 '+a.time+'</div>'+
+            '<div style="font-size:13px;color:#999;margin-bottom:4px">📍 '+a.loc+'</div>'+
+            '<div style="font-size:13px;color:#999;margin-bottom:4px">👥 '+a.total+'｜剩余 '+a.remain+' 位</div>'+
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">'+
+            '<span style="font-size:12px;color:#e91e63">'+(a.hot?'🔥 热门推荐':'')+'</span>'+
+            (a.remain>0?'<button style="padding:8px 20px;border-radius:16px;border:none;font-size:13px;font-weight:600;cursor:pointer;background:linear-gradient(135deg,#e91e63,#ff6b6b);color:#fff" onclick="tip(\'报名成功！\')">报名参加</button>':'<button style="padding:8px 20px;border-radius:16px;border:none;font-size:13px;font-weight:600;cursor:pointer;background:#f5f5f5;color:#999" onclick="tip(\'已加入候补名单\')">加入候补</button>')+
+            '</div></div>';
+    }
+    c.innerHTML=html;
+}
+
+// 键盘事件
+document.getElementById('msgInput').addEventListener('keydown',function(e){if(e.key==='Enter')sendMsg()});
+</script>
+</body>
+</html>
